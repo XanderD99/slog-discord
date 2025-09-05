@@ -4,13 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/disgo/webhook"
 	slogcommon "github.com/samber/slog-common"
-	"log/slog"
-	"net/http"
-	"time"
 )
 
 type ColorMap map[slog.Level]int
@@ -25,16 +26,16 @@ var DefaultColorMappings = ColorMap{
 }
 
 type DiscordHandler struct {
-	Handler    slog.Handler   // Underlying slog handler that gets called in every slog.Handler method (default: noop handler that does nothing)
-	WebhookURL string         // Discord webhook URL (required)
-	MinLevel   slog.Level     // minimum slog level for Discord logs (default: slog.LevelDebug)
-	SyncMode   bool           // If true, then send logs to Discord synchronously. Otherwise, asynchronously (default: false)
-	Timeout    time.Duration  // API request timeout (default: 10s)
-	ColorMap   ColorMap       // The color mappings for slog.Level for Discord embeds (default: DefaultColorMappings)
-	BuildEmbed BuildEmbed     // The function to build the discord.Embed before logging to Discord (default: DiscordHandler.defaultBuildEmbed)
-	Client     webhook.Client // Disgo webhook client (required). Automatically set if you call NewDiscordHandler
-	attrs      []slog.Attr    // Collects slog attribute fields
-	groups     []string       // Collects slog attribute groups
+	Handler    slog.Handler    // Underlying slog handler that gets called in every slog.Handler method (default: noop handler that does nothing)
+	WebhookURL string          // Discord webhook URL (required)
+	MinLevel   slog.Level      // minimum slog level for Discord logs (default: slog.LevelDebug)
+	SyncMode   bool            // If true, then send logs to Discord synchronously. Otherwise, asynchronously (default: false)
+	Timeout    time.Duration   // API request timeout (default: 10s)
+	ColorMap   ColorMap        // The color mappings for slog.Level for Discord embeds (default: DefaultColorMappings)
+	BuildEmbed BuildEmbed      // The function to build the discord.Embed before logging to Discord (default: DiscordHandler.defaultBuildEmbed)
+	Client     *webhook.Client // Disgo webhook client (required). Automatically set if you call NewDiscordHandler
+	attrs      []slog.Attr     // Collects slog attribute fields
+	groups     []string        // Collects slog attribute groups
 }
 
 var _ slog.Handler = (*DiscordHandler)(nil)
